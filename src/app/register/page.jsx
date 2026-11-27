@@ -1,9 +1,23 @@
 'use client';
 
+import { authClient } from '@/lib/auth-client';
 import Link from 'next/link';
 import { RiMoonFill } from 'react-icons/ri';
 
 const RegisterPage = () => {
+    const handlesignout = async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const formObject = Object.fromEntries(formData.entries());
+        const { data, error } = await authClient.signUp.email({
+            name: formObject.name, // user display name
+            email: formObject.email, // user email address
+            image: formObject.photoUrl, // User image URL (optional)
+            password: formObject.password, // user password -> min 8 characters by default
+            callbackURL: "/login" // A URL to redirect to after the user verifies their email (optional)
+        });
+        console.log(data);
+    }
     return (
         <div className='grid min-h-screen md:grid-cols-2'>
             <section className='flex min-h-[360px] flex-col items-center justify-center bg-[#0B3D2E] px-6 py-12 text-white md:min-h-screen'>
@@ -21,7 +35,7 @@ const RegisterPage = () => {
                     <h2 className='text-3xl font-bold text-[#17231F] md:text-[38px]'>Create your account</h2>
                     <p className='mt-1 text-[#5B685F]'>Register to book Qurbani animals.</p>
 
-                    <form className='mt-4 space-y-2' onSubmit={(event) => event.preventDefault()}>
+                    <form className='mt-4 space-y-2' onSubmit={(e) => handlesignout(e)}>
                         <div>
                             <label className='mb-1 block text-sm font-semibold text-[#17231F]' htmlFor='name'>Name</label>
                             <input
