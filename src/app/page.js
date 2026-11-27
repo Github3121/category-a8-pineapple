@@ -1,7 +1,9 @@
+import BookingWorks from "@/components/BookingWorks";
 import Featured from "@/components/Featured";
 import QurbaniTips from "@/components/QurbaniTips";
 import TopBreeds from "@/components/TopBreeds";
 import Image from "next/image";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -11,10 +13,14 @@ export default function Home() {
           <h1 className="text-[85.3312px] text-white leading-25">Your Qurbani animal, <br />chosen with care, <br />booked from home.</h1>
           <p className="text-[#CFE0D6] text-[25.3327px]">Healthy cows and goats from farms across Bangladesh. <br />Compare breeds, check details and book in minutes.</p>
           <div className="flex justify-between items-center gap-4">
-            <button className="text-[calc(16*1.3333)] rounded-md font-bold px-8 py-3 bg-[#C99A2E] cursor-pointer">
-              Browse animals
-            </button>
-            <button className="text-[calc(16*1.3333)] rounded-md font-bold px-8 py-3 text-white border-2 border-white cursor-pointer hover:">See how booking works</button>
+            <Link href={'/all-animals'}>
+              <button className="text-[calc(16*1.3333)] rounded-md font-bold px-8 py-3 bg-[#C99A2E] cursor-pointer">
+                Browse animals
+              </button>
+            </Link>
+            <Link href={'#bookingworks'}>
+              <button className="text-[calc(16*1.3333)] rounded-md font-bold px-8 py-3 text-white border-2 border-white cursor-pointer hover:">See how booking works</button>
+            </Link>
           </div>
         </div>
         <div className="relative z-2">
@@ -28,6 +34,7 @@ export default function Home() {
       <Featured />
       <QurbaniTips />
       <TopBreeds />
+      <BookingWorks />
     </>
   );
 }

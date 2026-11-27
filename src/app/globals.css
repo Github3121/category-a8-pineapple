@@ -25,3 +25,13 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Hide scrollbar for the entire page */
+html {
+  scrollbar-width: none; /* Firefox and modern browsers */
+  -ms-overflow-style: none; /* Legacy IE and Edge */
+}
+
+html::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, and Opera */
+}

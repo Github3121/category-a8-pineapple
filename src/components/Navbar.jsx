@@ -6,6 +6,7 @@ import React from 'react';
 
 const Navbar = () => {
     const pathname = usePathname();
+
     return (
         <div className='absolute flex justify-between items-center py-4 px-10 bg-[#ffffffb5] backdrop-blur-2xl w-full z-50'>
             <div className='flex justify-between items-center gap-2'>

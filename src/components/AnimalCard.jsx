@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import React from 'react';
 
-const AnimalCard = () => {
+const AnimalCard = ({mulNum}) => {
     return (
 
         <div className="w-[284px] rounded-[9px] border border-[#d2dac8] bg-white p-[9px] shadow-sm ">
@@ -31,7 +31,7 @@ const AnimalCard = () => {
                         alt="Price tag"
                     />
                     <span className="absolute bottom-[17px] left-[51px] -rotate-[5deg] text-[18px] font-bold text-white">
-                        ৳45,000
+                        ৳{45000 * mulNum}
                     </span>
                 </div>
             </div>
