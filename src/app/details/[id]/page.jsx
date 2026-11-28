@@ -5,12 +5,14 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { authClient } from '@/lib/auth-client';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const formatPrice = (price) => new Intl.NumberFormat('en-BD').format(price);
 
 const DetailsPage = () => {
     const { id } = useParams();
-    const { data: session, isPending } = authClient.useSession();
+    const { data: session } = authClient.useSession();
     const animal = animalData.find((item) => String(item.id) === String(id));
     const animalGallery = animal?.gallery?.filter(Boolean);
     const gallery = animalGallery?.length ? animalGallery : animal?.image ? [animal.image] : [];
@@ -39,6 +41,18 @@ const DetailsPage = () => {
         ['Location', animal.location],
         ['Category', animal.category],
     ];
+
+    const handleBooking = (e) => {
+        e.preventDefault();
+        const form = e.currentTarget;
+        const name = new FormData(form).get('name')?.toString().trim();
+
+        toast.success(`Thanks${name ? `, ${name}` : ''}! Booking received for ${animal.name}. We will call you soon to confirm.`);
+        form.reset();
+        form.querySelectorAll('input').forEach((input) => {
+            input.value = '';
+        });
+    }
 
     return (
         <main className='min-h-screen bg-[#EEF1E8] px-4 pb-16 pt-24 text-[#17231F] sm:px-8 sm:pt-28 lg:px-12'>
@@ -112,15 +126,9 @@ const DetailsPage = () => {
                         <p className='mt-2 text-sm leading-5 text-[#5B685F]'>
                             Fill in your details and we will call you to confirm the booking.
                         </p>
-                        {!isPending && !session?.user && (
-                            <p className='mt-4 text-sm font-semibold text-[#0B3D2E]'>
-                                Login is required to book.{' '}
-                                <Link className='underline' href='/login'>Log in</Link>
-                            </p>
-                        )}
                     </div>
 
-                    <form className='grid gap-x-4 gap-y-3 sm:grid-cols-2' key={session?.user?.id || 'guest'}>
+                    <form onSubmit={(e) => handleBooking(e)} className='grid gap-x-4 gap-y-3 sm:grid-cols-2'>
                         <div>
                             <label className='mb-1 block text-sm font-semibold' htmlFor='booking-name'>Name</label>
                             <input
@@ -170,22 +178,13 @@ const DetailsPage = () => {
                             />
                         </div>
                         <div className='sm:col-span-2'>
-                            {isPending ? (
-                                <button className='inline-flex min-h-11 cursor-wait items-center justify-center rounded-md bg-[#0B3D2E]/70 px-8 text-sm font-bold text-white' disabled type='button'>
-                                    Checking account...
-                                </button>
-                            ) : session?.user ? (
-                                <a className='inline-flex min-h-11 items-center justify-center rounded-md bg-[#0B3D2E] px-8 text-sm font-bold text-white transition-colors hover:bg-[#082F23]' href='tel:+8801823316387'>
-                                    Call to book
-                                </a>
-                            ) : (
-                                <Link className='inline-flex min-h-11 items-center justify-center rounded-md bg-[#0B3D2E] px-8 text-sm font-bold text-white transition-colors hover:bg-[#082F23]' href='/login'>
-                                    Log in to book
-                                </Link>
-                            )}
+                            <button className='inline-flex min-h-11 items-center justify-center rounded-md bg-[#0B3D2E] px-8 text-sm font-bold text-white transition-colors hover:bg-[#082F23]'>
+                                Confirm Booking
+                            </button>
                         </div>
                     </form>
                 </section>
+                <ToastContainer />
             </div>
         </main>
     );

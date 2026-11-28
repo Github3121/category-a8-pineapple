@@ -19,7 +19,7 @@ const LoginPage = () => {
         });
         if (data) {
             setError('');
-            setSuccess('Welcome! Successfully Signed');
+            setSuccess('Welcome! Successfully Signed!');
         }
         if (error) {
             setError(error)
@@ -81,7 +81,7 @@ const LoginPage = () => {
                             />
                         </div>
 
-                        <button className='mt-6 h-[52px] w-full rounded-md bg-[#0B3D2E] text-sm font-bold text-white transition-colors hover:bg-[#082F23] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B3D2E]' type='submit'>
+                        <button className='mt-6 h-[52px] w-full cursor-pointer rounded-md bg-[#0B3D2E] text-sm font-bold text-white transition-colors hover:bg-[#082F23] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B3D2E]' type='submit'>
                             Login
                         </button>
                     </form>
