@@ -26,7 +26,7 @@ export default function Home() {
           <div className='flex w-full flex-col gap-3 sm:w-auto sm:flex-row'>
             <Link
               className='rounded-md bg-[#C99A2E] px-7 py-3 text-center font-bold text-[#17231F] transition-colors hover:bg-[#ddb443]'
-              href='/all-animals'
+              href='/animals'
             >
               Browse animals
             </Link>

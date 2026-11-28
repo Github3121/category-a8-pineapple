@@ -54,7 +54,7 @@ const Navbar = () => {
                 <nav aria-label='Main navigation' className='order-3 w-full sm:order-none sm:w-auto'>
                     <ul className='flex items-center justify-center gap-5 text-sm sm:gap-6 sm:text-base'>
                         <li><Link className={navLinkClass('/')} href='/'>Home</Link></li>
-                        <li><Link className={navLinkClass('/all-animals')} href='/all-animals'>All Animals</Link></li>
+                        <li><Link className={navLinkClass('/animals')} href='/animals'>All Animals</Link></li>
                     </ul>
                 </nav>
 
@@ -84,7 +84,7 @@ const Navbar = () => {
                                 </button>
                                 <ul className='menu dropdown-content z-50 mt-3 w-48 rounded-box border border-white bg-[#ffffffed] p-3 text-center shadow-lg'>
                                     <li className='pointer-events-none break-all px-2 py-1 text-sm'>{user.name}</li>
-                                    <li><Link href='/profile'>Profile</Link></li>
+                                    <li><Link href='/my-profile'>Profile</Link></li>
                                 </ul>
                             </div>
                             <button

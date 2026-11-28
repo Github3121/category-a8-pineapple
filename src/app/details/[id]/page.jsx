@@ -1,45 +1,35 @@
 'use client';
 
+import { Suspense, useEffect, useState } from 'react';
 import { animalData } from '@/lib/getData';
 import Image from 'next/image';
 import Link from 'next/link';
-import { redirect, useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { notFound, useParams, useRouter } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 const formatPrice = (price) => new Intl.NumberFormat('en-BD').format(price);
 
-const DetailsPage = () => {
+const DetailsPageContent = () => {
     const { id } = useParams();
+    const router = useRouter();
     const { data: session, isPending } = authClient.useSession();
     const user = session?.user;
     const animal = animalData.find((item) => String(item.id) === String(id));
     const animalGallery = animal?.gallery?.filter(Boolean);
     const gallery = animalGallery?.length ? animalGallery : animal?.image ? [animal.image] : [];
     const [activeImage, setActiveImage] = useState('');
-    const [isSubmitting, setIsSubmitting] = useState(false);
     const image = gallery.includes(activeImage) ? activeImage : gallery[0];
 
     useEffect(() => {
         if (!isPending && !user) {
-            redirect('/login');
+            router.replace('/login');
         }
-    }, [isPending, user]);
+    }, [isPending, router, user]);
 
     if (!animal) {
-        return (
-            <main className='min-h-screen bg-[#EEF1E8] px-4 pb-16 pt-28 sm:px-8 lg:px-12'>
-                <div className='mx-auto max-w-6xl'>
-                    <h1 className='text-3xl font-bold text-[#17231F]'>Animal not found</h1>
-                    <p className='mt-2 text-[#5B685F]'>This animal may have been removed or the link is incorrect.</p>
-                    <Link className='mt-6 inline-flex rounded-md bg-[#0B3D2E] px-5 py-3 font-bold text-white hover:bg-[#082F23]' href='/all-animals'>
-                        Browse all animals
-                    </Link>
-                </div>
-            </main>
-        );
+        notFound();
     }
 
     const details = [
@@ -51,45 +41,17 @@ const DetailsPage = () => {
         ['Category', animal.category],
     ];
 
-    const handleBooking = async (event) => {
+    const handleBooking = (event) => {
         event.preventDefault();
         const form = event.currentTarget;
-        const formData = new FormData(form);
+        const name = new FormData(form).get('name')?.toString().trim();
 
-        setIsSubmitting(true);
-
-        try {
-            const response = await fetch('/api/bookings', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    animalId: animal.id,
-                    name: formData.get('name'),
-                    email: formData.get('email'),
-                    phone: formData.get('phone'),
-                    address: formData.get('address'),
-                }),
-            });
-            const result = await response.json();
-
-            if (!response.ok) {
-                toast.error(result.error || 'Unable to save your booking right now.');
-                return;
-            }
-
-            const name = formData.get('name')?.toString().trim();
-            toast.success(`Thanks${name ? `, ${name}` : ''}! Booking received for ${animal.name}. We will call you soon to confirm.`);
-            form.reset();
-            form.querySelectorAll('input').forEach((input) => {
-                input.value = '';
-            });
-        } catch (error) {
-            console.error('Failed to submit animal booking.', error);
-            toast.error('Unable to reach the booking service. Please try again.');
-        } finally {
-            setIsSubmitting(false);
-        }
-    }
+        toast.success(`Thanks${name ? `, ${name}` : ''}! Your booking form was submitted for ${animal.name}.`);
+        form.reset();
+        form.querySelectorAll('input').forEach((input) => {
+            input.value = '';
+        });
+    };
 
     return (
         <main className='min-h-screen bg-[#EEF1E8] px-4 pb-16 pt-24 text-[#17231F] sm:px-8 sm:pt-28 lg:px-12'>
@@ -97,7 +59,7 @@ const DetailsPage = () => {
                 <nav aria-label='Breadcrumb' className='mb-5 text-sm text-[#5B685F]'>
                     <Link className='hover:underline' href='/'>Home</Link>
                     <span aria-hidden='true'> / </span>
-                    <Link className='hover:underline' href='/all-animals'>All animals</Link>
+                    <Link className='hover:underline' href='/animals'>All animals</Link>
                     <span aria-hidden='true'> / </span>
                     <span aria-current='page'>{animal.name}</span>
                 </nav>
@@ -175,7 +137,7 @@ const DetailsPage = () => {
                     <div>
                         <h2 className='text-2xl font-extrabold sm:text-[28px]'>Book this animal</h2>
                         <p className='mt-2 text-sm leading-5 text-[#5B685F]'>
-                            Fill in your details and we will call you to confirm the booking.
+                            Register your interest. This demo does not save or send booking details.
                         </p>
                         {!isPending && !session?.user && (
                             <p className='mt-4 text-sm font-semibold text-[#0B3D2E]'>
@@ -235,8 +197,8 @@ const DetailsPage = () => {
                             />
                         </div>
                         <div className='sm:col-span-2'>
-                            <button className='inline-flex min-h-11 items-center justify-center rounded-md bg-[#0B3D2E] px-8 text-sm font-bold text-white transition-colors hover:bg-[#082F23] disabled:cursor-not-allowed disabled:opacity-60' disabled={isSubmitting || isPending || !session?.user} type='submit'>
-                                {isPending ? 'Checking account...' : isSubmitting ? 'Submitting...' : 'Confirm Booking'}
+                            <button className='inline-flex min-h-11 items-center justify-center rounded-md bg-[#0B3D2E] px-8 text-sm font-bold text-white transition-colors hover:bg-[#082F23] disabled:cursor-not-allowed disabled:opacity-60' disabled={isPending || !session?.user} type='submit'>
+                                {isPending ? 'Checking account...' : 'Confirm Booking'}
                             </button>
                         </div>
                     </form>
@@ -247,4 +209,16 @@ const DetailsPage = () => {
     );
 };
 
-export default DetailsPage;
+export default function DetailsPage() {
+    return (
+        <Suspense
+            fallback={
+                <div className='min-h-screen bg-[#EEF1E8] px-4 pb-16 pt-24 text-[#5B685F] sm:px-8 sm:pt-28 lg:px-12' role='status'>
+                    Loading animal details...
+                </div>
+            }
+        >
+            <DetailsPageContent />
+        </Suspense>
+    );
+}

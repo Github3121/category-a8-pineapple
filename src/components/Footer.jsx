@@ -1,13 +1,4 @@
 import Link from 'next/link';
-import { FaFacebook, FaInstagram, FaYoutube } from 'react-icons/fa';
-import { FaXTwitter } from 'react-icons/fa6';
-
-const socialLinks = [
-    { name: 'Facebook', Icon: FaFacebook },
-    { name: 'Instagram', Icon: FaInstagram },
-    { name: 'YouTube', Icon: FaYoutube },
-    { name: 'X', Icon: FaXTwitter },
-];
 
 const Footer = () => (
     <footer className='border-b border-white bg-[#0B3D2E] px-4 py-10 sm:px-8 sm:py-12 lg:px-15'>
@@ -27,7 +18,7 @@ const Footer = () => (
                     <h3 className='font-bold text-[#C99A2E]'>Explore</h3>
                     <ul className='space-y-1 text-sm text-[#D5DBCB]'>
                         <li><Link className='underline' href='/'>Home</Link></li>
-                        <li><Link className='underline' href='/all-animals'>All Animals</Link></li>
+                        <li><Link className='underline' href='/animals'>All Animals</Link></li>
                         <li><Link className='underline' href='/login'>Login</Link></li>
                         <li><Link className='underline' href='/register'>Register</Link></li>
                     </ul>
@@ -43,14 +34,10 @@ const Footer = () => (
                 </div>
 
                 <div className='flex flex-col gap-3'>
-                    <h3 className='font-bold text-[#C99A2E]'>Follow us</h3>
-                    <ul aria-label='Social media' className='flex items-center gap-4 text-2xl text-[#D5DBCB]'>
-                        {socialLinks.map(({ name, Icon }) => (
-                            <li aria-label={name} key={name} role='img'>
-                                <Icon aria-hidden='true' />
-                            </li>
-                        ))}
-                    </ul>
+                    <h3 className='font-bold text-[#C99A2E]'>Social media</h3>
+                    <p className='max-w-xs text-sm leading-6 text-[#D5DBCB]'>
+                        Official social links will be added when QurbaniHat accounts are available.
+                    </p>
                 </div>
             </div>
 

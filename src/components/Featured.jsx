@@ -14,7 +14,7 @@ const Featured = () => (
                     <h2 className='text-3xl font-bold sm:text-4xl lg:text-[53px]'>Featured animals</h2>
                     <p className='mt-2 text-base text-[#5B685F] sm:text-lg'>Four healthy picks ready to book this week.</p>
                 </div>
-                <Link className='font-semibold text-[#0B3D2E] underline' href='/all-animals'>
+                <Link className='font-semibold text-[#0B3D2E] underline' href='/animals'>
                     View all animals
                 </Link>
             </div>

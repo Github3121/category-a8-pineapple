@@ -61,7 +61,7 @@ const AnimalCard = ({ animal }) => {
                 </div>
 
                     <Link
-                    href={`/details/${animal?.id}`}
+                    href={`/details-page/${animal?.id}`}
                     className="mt-4 flex h-[40px] w-full items-center justify-center rounded-[6px] bg-[#0c3c2e] text-[14px] font-bold text-white transition-colors hover:bg-[#165440]"
                 >
                     View details
