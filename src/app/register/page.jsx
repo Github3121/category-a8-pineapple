@@ -1,11 +1,11 @@
 'use client';
 
-import { authClient } from '@/lib/auth-client';
+import { authClient, useSession } from '@/lib/auth-client';
 import Link from 'next/link';
 import { RiMoonFill } from 'react-icons/ri';
 
 const RegisterPage = () => {
-    const handlesignout = async (e) => {
+    const handlesignup = async (e) => {
         e.preventDefault();
         const formData = new FormData(e.target);
         const formObject = Object.fromEntries(formData.entries());
@@ -16,7 +16,12 @@ const RegisterPage = () => {
             password: formObject.password, // user password -> min 8 characters by default
             callbackURL: "/login" // A URL to redirect to after the user verifies their email (optional)
         });
-        console.log(data);
+        if (data) {
+            alert('Successfully Register');
+        }
+        if (error) {
+            alert(error.message);
+        }
     }
     return (
         <div className='grid min-h-screen md:grid-cols-2'>
@@ -35,7 +40,7 @@ const RegisterPage = () => {
                     <h2 className='text-3xl font-bold text-[#17231F] md:text-[38px]'>Create your account</h2>
                     <p className='mt-1 text-[#5B685F]'>Register to book Qurbani animals.</p>
 
-                    <form className='mt-4 space-y-2' onSubmit={(e) => handlesignout(e)}>
+                    <form className='mt-4 space-y-2' onSubmit={(e) => handlesignup(e)}>
                         <div>
                             <label className='mb-1 block text-sm font-semibold text-[#17231F]' htmlFor='name'>Name</label>
                             <input

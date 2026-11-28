@@ -1,8 +1,26 @@
 'use client'
+import { authClient } from '@/lib/auth-client';
 import Link from 'next/link';
 import { RiMoonFill } from 'react-icons/ri';
 
 const LoginPage = () => {
+    const handleLogin = async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const formObject = Object.fromEntries(formData.entries());
+        const { data, error } = await authClient.signIn.email({
+            email: formObject.email, // required, The email address of the user.
+            password: formObject.password, // required, The password of the user. It should be at least 8 characters long and max 128 by default.
+            rememberMe: true, // If false, the user will be signed out when the browser is closed. (optional) (default: true)
+            callbackURL: "/", // An optional URL to redirect to after the user signs in. (optional)
+        });
+        if (data) {
+            alert('Welcome! Successfully Signed');
+        }
+        if (error) {
+            alert(error.message);
+        }
+    }
     return (
         <div className='grid min-h-screen md:grid-cols-2'>
             <section className='flex min-h-[360px] flex-col items-center justify-center bg-[#0B3D2E] px-6 py-12 text-white md:min-h-screen'>
@@ -24,7 +42,7 @@ const LoginPage = () => {
                         Wrong email or password. Check both and try again.
                     </div>
 
-                    <form className='mt-2' onSubmit={(event) => event.preventDefault()}>
+                    <form className='mt-2' onSubmit={(e) => handleLogin(e)}>
                         <div>
                             <label className='mb-1 block text-sm font-semibold text-[#17231F]' htmlFor='email'>Email</label>
                             <input
