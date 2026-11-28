@@ -27,10 +27,10 @@ const Navbar = () => {
                 {user ?
                     (
                         <>
-                            <div className="dropdown">
-                                <div tabIndex={0} role="button" className="btn btn-ghost btn-circle">
+                            <div className="dropdown rounded-full border-2 border-transparent hover:border-[#C99A2E] hover:shadow-background hover:shadow-amber-200">
+                                <div tabIndex={0} role="button" className="btn btn-ghost btn-circle rounded-full w-10 avatar avatar-online avatar-placeholder">
                                     <img
-                                        className='rounded-full'
+                                        className='w-10 h-10 rounded-full object-cover block max-w-full '
                                         alt="Profile Picture"
                                         src={user.image} />
                                 </div>
@@ -38,10 +38,10 @@ const Navbar = () => {
                                     tabIndex={-1}
                                     className="menu menu-sm dropdown-content bg-[#ffffffb0] text-center border-2 border-white rounded-box z-1 mt-3 p-4 w-[180] shadow font-bold">
                                     {user.name}
-                                    <li className='btn'><Link href={'/profile'}>Profile</Link></li>
+                                    <li><Link className='btn' href={'/profile'}>Profile</Link></li>
                                 </div>
                             </div>
-                            <button onClick={() => authClient.signOut()} className='border-2 border-[#ffffff00] rounded-xl text-[calc(16*1.3333)] font-bold px-4 py-2 text-[#ffffff] bg-red-500'>
+                            <button onClick={() => authClient.signOut()} className='btn border-2 border-[#ffffff00] rounded-xl text-[calc(16*1.3333)] font-bold px-4 py-2 text-[#ffffff] bg-red-500 hover:bg-red-700'>
                                 Logout
                             </button>
                         </>

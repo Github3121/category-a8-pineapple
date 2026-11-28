@@ -2,10 +2,13 @@ import BookingWorks from "@/components/BookingWorks";
 import Featured from "@/components/Featured";
 import QurbaniTips from "@/components/QurbaniTips";
 import TopBreeds from "@/components/TopBreeds";
+import { animalData } from "@/lib/getData";
 import Image from "next/image";
 import Link from "next/link";
 
 export default function Home() {
+  const highPrice = animalData.toSorted((a, b) => b.price - a.price)[0].price;
+  console.log(highPrice)
   return (
     <>
       <div className="relative flex justify-center items-center bg-[#0B3D2E] h-screen gap-20">

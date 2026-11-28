@@ -1,9 +1,12 @@
 'use client'
 import { authClient } from '@/lib/auth-client';
 import Link from 'next/link';
+import { useState } from 'react';
 import { RiMoonFill } from 'react-icons/ri';
 
 const LoginPage = () => {
+    const [error, setError] = useState();
+    const [success, setSuccess] = useState();
     const handleLogin = async (e) => {
         e.preventDefault();
         const formData = new FormData(e.target);
@@ -15,10 +18,11 @@ const LoginPage = () => {
             callbackURL: "/", // An optional URL to redirect to after the user signs in. (optional)
         });
         if (data) {
-            alert('Welcome! Successfully Signed');
+            setError('');
+            setSuccess('Welcome! Successfully Signed');
         }
         if (error) {
-            alert(error.message);
+            setError(error)
         }
     }
     return (
@@ -38,9 +42,17 @@ const LoginPage = () => {
                     <h2 className='text-3xl font-bold text-[#17231F] md:text-[38px]'>Login to QurbaniHat</h2>
                     <p className='mt-1 text-[#5B685F]'>Welcome back. Enter your details to continue.</p>
 
+                    {error && (
                     <div className='mt-6 rounded-md border border-[#F2A5A5] bg-[#FCE9E9] px-4 py-3 text-sm font-semibold text-[#A91D1D]' role='alert'>
-                        Wrong email or password. Check both and try again.
+                        {error.message}
                     </div>
+                    )}
+
+                    {success && (
+                    <div className='mt-6 rounded-md border border-[#a5f2a8] bg-[#ebfce9] px-4 py-3 text-sm font-semibold text-[#1da91d]' role='alert'>
+                        {success}
+                    </div>
+                    )}
 
                     <form className='mt-2' onSubmit={(e) => handleLogin(e)}>
                         <div>
