@@ -1,28 +1,59 @@
-'use client'
+'use client';
+
 import { authClient } from '@/lib/auth-client';
 import Link from 'next/link';
 import { useState } from 'react';
 import { RiMoonFill } from 'react-icons/ri';
 
 const LoginPage = () => {
-    const [error, setError] = useState();
-    const [success, setSuccess] = useState();
-    const handleLogin = async (e) => {
-        e.preventDefault();
-        const formData = new FormData(e.target);
-        const formObject = Object.fromEntries(formData.entries());
-        const { data, error } = await authClient.signIn.email({
-            email: formObject.email, // required, The email address of the user.
-            password: formObject.password, // required, The password of the user. It should be at least 8 characters long and max 128 by default.
-            rememberMe: true, // If false, the user will be signed out when the browser is closed. (optional) (default: true)
-            callbackURL: "/", // An optional URL to redirect to after the user signs in. (optional)
-        });
-        if (data) {
-            setError('');
-            setSuccess('Welcome! Successfully Signed!');
+    const [error, setError] = useState('');
+    const [success, setSuccess] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const handleLogin = async (event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        setError('');
+        setSuccess('');
+        setIsSubmitting(true);
+
+        try {
+            const { data, error: loginError } = await authClient.signIn.email({
+                email: formData.get('email').toString().trim(),
+                password: formData.get('password').toString(),
+                rememberMe: true,
+                callbackURL: '/',
+            });
+
+            if (loginError) {
+                setError(loginError.message);
+            } else if (data) {
+                setSuccess('Welcome! You are signed in.');
+            }
+        } catch (loginError) {
+            setError(loginError instanceof Error ? loginError.message : 'Unable to log in. Please try again.');
+        } finally {
+            setIsSubmitting(false);
         }
-        if (error) {
-            setError(error)
+    }
+
+    const handleGoogleLogin = async () => {
+        setError('');
+        setIsSubmitting(true);
+
+        try {
+            const { error: loginError } = await authClient.signIn.social({
+                provider: 'google',
+                callbackURL: '/',
+            });
+
+            if (loginError) {
+                setError(loginError.message);
+            }
+        } catch (loginError) {
+            setError(loginError instanceof Error ? loginError.message : 'Unable to sign in with Google.');
+        } finally {
+            setIsSubmitting(false);
         }
     }
     return (
@@ -43,15 +74,15 @@ const LoginPage = () => {
                     <p className='mt-1 text-[#5B685F]'>Welcome back. Enter your details to continue.</p>
 
                     {error && (
-                    <div className='mt-6 rounded-md border border-[#F2A5A5] bg-[#FCE9E9] px-4 py-3 text-sm font-semibold text-[#A91D1D]' role='alert'>
-                        {error.message}
-                    </div>
+                        <div className='mt-6 rounded-md border border-[#F2A5A5] bg-[#FCE9E9] px-4 py-3 text-sm font-semibold text-[#A91D1D]' role='alert'>
+                            {error}
+                        </div>
                     )}
 
                     {success && (
-                    <div className='mt-6 rounded-md border border-[#a5f2a8] bg-[#ebfce9] px-4 py-3 text-sm font-semibold text-[#1da91d]' role='alert'>
-                        {success}
-                    </div>
+                        <div className='mt-6 rounded-md border border-[#a5f2a8] bg-[#ebfce9] px-4 py-3 text-sm font-semibold text-[#1da91d]' role='alert'>
+                            {success}
+                        </div>
                     )}
 
                     <form className='mt-2' onSubmit={(e) => handleLogin(e)}>
@@ -81,8 +112,8 @@ const LoginPage = () => {
                             />
                         </div>
 
-                        <button className='mt-6 h-[52px] w-full cursor-pointer rounded-md bg-[#0B3D2E] text-sm font-bold text-white transition-colors hover:bg-[#082F23] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B3D2E]' type='submit'>
-                            Login
+                        <button className='mt-6 h-[52px] w-full cursor-pointer rounded-md bg-[#0B3D2E] text-sm font-bold text-white transition-colors hover:bg-[#082F23] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B3D2E] disabled:cursor-not-allowed disabled:opacity-60' disabled={isSubmitting} type='submit'>
+                            {isSubmitting ? 'Signing in...' : 'Login'}
                         </button>
                     </form>
 
@@ -93,7 +124,7 @@ const LoginPage = () => {
                     </div>
 
                     {/* Google */}
-                    <button className="btn bg-white text-black border-[#e5e5e5] w-full">
+                    <button disabled={isSubmitting} onClick={handleGoogleLogin} className="btn w-full border-[#e5e5e5] bg-white text-black disabled:opacity-60" type='button'>
                         <svg aria-label="Google logo" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><g><path d="m0 0H512V512H0" fill="#fff"></path><path fill="#34a853" d="M153 292c30 82 118 95 171 60h62v48A192 192 0 0190 341"></path><path fill="#4285f4" d="m386 400a140 175 0 0053-179H260v74h102q-7 37-38 57"></path><path fill="#fbbc02" d="m90 341a208 200 0 010-171l63 49q-12 37 0 73"></path><path fill="#ea4335" d="m153 219c22-69 116-109 179-50l55-54c-78-75-230-72-297 55"></path></g></svg>
                         Login with Google
                     </button>

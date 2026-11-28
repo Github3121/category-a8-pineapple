@@ -1,76 +1,64 @@
-'use client';
-
-import Image from 'next/image';
 import Link from 'next/link';
-import React from 'react';
 import { FaFacebook, FaInstagram, FaYoutube } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
-import { usePathname } from 'next/navigation';
 
-const Footer = () => {
-    // const pathname = usePathname();
-    // if ((pathname === '/login') || (pathname === '/register')) return null;
+const socialLinks = [
+    { name: 'Facebook', Icon: FaFacebook },
+    { name: 'Instagram', Icon: FaInstagram },
+    { name: 'YouTube', Icon: FaYoutube },
+    { name: 'X', Icon: FaXTwitter },
+];
 
-    return (
-        <div className='flex flex-col justify-between gap-y-10 bg-[#0B3D2E] p-15 border-b border-white'>
-            <div className='flex justify-between items-center'>
-                <div className='flex flex-col justify-start items-start gap-6'>
+const Footer = () => (
+    <footer className='border-b border-white bg-[#0B3D2E] px-4 py-10 sm:px-8 sm:py-12 lg:px-15'>
+        <div className='mx-auto flex max-w-[1440px] flex-col gap-8'>
+            <div className='grid gap-8 sm:grid-cols-2 lg:grid-cols-4'>
+                <div className='flex flex-col gap-4'>
                     <div>
-                        <h2 className='text-[22px] text-white font-bold scale-y-110'>QurbaniHat</h2>
-                        <p className='text-[14px] text-[#D5DBCB] font-bold'>কুরবানীরহাট</p>
+                        <h2 className='text-[22px] font-bold text-white'>QurbaniHat</h2>
+                        <p className='text-sm font-bold text-[#D5DBCB]'>কুরবানীরহাট</p>
                     </div>
-                    <div>
-                        <p className='text-[#D5DBCB]'>A trusted online haat for healthy Qurbani cows<br />and goats, raised on farms across Bangladesh</p>
-                    </div>
+                    <p className='max-w-sm text-sm leading-6 text-[#D5DBCB]'>
+                        A trusted online haat for healthy Qurbani cows and goats from farms across Bangladesh.
+                    </p>
                 </div>
+
                 <div className='flex flex-col gap-2'>
-                    <h4 className='text-[#C99A2E] font-bold text-[16px]'>Explore</h4>
-                    <ul className='text-[#D5DBCB] space-y-1'>
-                        <li><Link className='underline' href={'/'}>Home</Link></li>
-                        <li><Link className='underline' href={'/all-animals'}>All Animals</Link></li>
-                        <li><Link className='underline' href={'/login'}>Login</Link></li>
-                        <li><Link className='underline' href={'/register'}>Register</Link></li>
+                    <h3 className='font-bold text-[#C99A2E]'>Explore</h3>
+                    <ul className='space-y-1 text-sm text-[#D5DBCB]'>
+                        <li><Link className='underline' href='/'>Home</Link></li>
+                        <li><Link className='underline' href='/all-animals'>All Animals</Link></li>
+                        <li><Link className='underline' href='/login'>Login</Link></li>
+                        <li><Link className='underline' href='/register'>Register</Link></li>
                     </ul>
                 </div>
+
                 <div className='flex flex-col gap-2'>
-                    <h4 className='text-[#C99A2E] font-bold text-[16px]'>Contact</h4>
-                    <ul className='text-[#D5DBCB] space-y-1'>
-                        <li><address>Green Road, Dhanmondi, Dhaka-1205.</address></li>
-                        <li><a href="tel:+8801823316387">+880 1823 316387</a></li>
-                        <li>mdsani3121@gmail.com</li>
-                    </ul>
+                    <h3 className='font-bold text-[#C99A2E]'>Contact</h3>
+                    <address className='space-y-2 text-sm not-italic text-[#D5DBCB]'>
+                        <p>Green Road, Dhanmondi, Dhaka-1205.</p>
+                        <p><a href='tel:+8801823316387'>+880 1823 316387</a></p>
+                        <p><a className='break-all underline' href='mailto:mdsani3121@gmail.com'>mdsani3121@gmail.com</a></p>
+                    </address>
                 </div>
-                <div className='flex flex-col gap-2'>
-                    <h4 className='text-[#C99A2E] font-bold text-[16px]'>Follow us</h4>
-                    <ul className='flex justify-around items-center gap-3 text-[#D5DBCB] text-[28px]'>
-                        <li>
-                            <Link href={''}>
-                                <FaFacebook className='hover:text-gray-200 hover:scale-105 cursor-pointer' />
-                            </Link>
-                        </li>
-                        <li>
-                            <Link href={''}>
-                                <FaInstagram className='cursor-pointer hover:text-gray-200 hover:scale-105' />
-                            </Link>
-                        </li>
-                        <li>
-                            <Link href={''}>
-                                <FaYoutube className='cursor-pointer hover:text-gray-200 hover:scale-105' />
-                            </Link>
-                        </li>
-                        <li>
-                            <Link href={''}>
-                                <FaXTwitter className='cursor-pointer hover:text-gray-200 hover:scale-105' />
-                            </Link>
-                        </li>
+
+                <div className='flex flex-col gap-3'>
+                    <h3 className='font-bold text-[#C99A2E]'>Follow us</h3>
+                    <ul aria-label='Social media' className='flex items-center gap-4 text-2xl text-[#D5DBCB]'>
+                        {socialLinks.map(({ name, Icon }) => (
+                            <li aria-label={name} key={name} role='img'>
+                                <Icon aria-hidden='true' />
+                            </li>
+                        ))}
                     </ul>
                 </div>
             </div>
-            <div className='text-center border-t border-[#D5DBCB] text-[#D5DBCB] pt-4'>
-                <p>2027 QurbaniHat. All rights reserved.</p>
+
+            <div className='border-t border-[#D5DBCB] pt-4 text-center text-sm text-[#D5DBCB]'>
+                <p>29/11/2026 QurbaniHat. All rights reserved.</p>
             </div>
         </div>
-    );
-};
+    </footer>
+);
 
 export default Footer;

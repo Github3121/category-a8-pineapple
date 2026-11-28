@@ -1,9 +1,10 @@
 'use client';
 
 import { animalData } from '@/lib/getData';
+import Image from 'next/image';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
-import { useState } from 'react';
+import { redirect, useParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { authClient } from '@/lib/auth-client';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -12,12 +13,20 @@ const formatPrice = (price) => new Intl.NumberFormat('en-BD').format(price);
 
 const DetailsPage = () => {
     const { id } = useParams();
-    const { data: session } = authClient.useSession();
+    const { data: session, isPending } = authClient.useSession();
+    const user = session?.user;
     const animal = animalData.find((item) => String(item.id) === String(id));
     const animalGallery = animal?.gallery?.filter(Boolean);
     const gallery = animalGallery?.length ? animalGallery : animal?.image ? [animal.image] : [];
     const [activeImage, setActiveImage] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const image = gallery.includes(activeImage) ? activeImage : gallery[0];
+
+    useEffect(() => {
+        if (!isPending && !user) {
+            redirect('/login');
+        }
+    }, [isPending, user]);
 
     if (!animal) {
         return (
@@ -42,16 +51,44 @@ const DetailsPage = () => {
         ['Category', animal.category],
     ];
 
-    const handleBooking = (e) => {
-        e.preventDefault();
-        const form = e.currentTarget;
-        const name = new FormData(form).get('name')?.toString().trim();
+    const handleBooking = async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const formData = new FormData(form);
 
-        toast.success(`Thanks${name ? `, ${name}` : ''}! Booking received for ${animal.name}. We will call you soon to confirm.`);
-        form.reset();
-        form.querySelectorAll('input').forEach((input) => {
-            input.value = '';
-        });
+        setIsSubmitting(true);
+
+        try {
+            const response = await fetch('/api/bookings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    animalId: animal.id,
+                    name: formData.get('name'),
+                    email: formData.get('email'),
+                    phone: formData.get('phone'),
+                    address: formData.get('address'),
+                }),
+            });
+            const result = await response.json();
+
+            if (!response.ok) {
+                toast.error(result.error || 'Unable to save your booking right now.');
+                return;
+            }
+
+            const name = formData.get('name')?.toString().trim();
+            toast.success(`Thanks${name ? `, ${name}` : ''}! Booking received for ${animal.name}. We will call you soon to confirm.`);
+            form.reset();
+            form.querySelectorAll('input').forEach((input) => {
+                input.value = '';
+            });
+        } catch (error) {
+            console.error('Failed to submit animal booking.', error);
+            toast.error('Unable to reach the booking service. Please try again.');
+        } finally {
+            setIsSubmitting(false);
+        }
     }
 
     return (
@@ -69,7 +106,14 @@ const DetailsPage = () => {
                     <div>
                         <div className='relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-md bg-[#BEC9AE]'>
                             {image ? (
-                                <img alt={animal.name} className='h-full w-full object-cover' src={image} />
+                                <Image
+                                    alt={animal.name}
+                                    className='h-full w-full object-cover'
+                                    height={750}
+                                    src={image}
+                                    unoptimized
+                                    width={1000}
+                                />
                             ) : (
                                 <span className='text-sm text-[#5B685F]'>No photo available</span>
                             )}
@@ -89,7 +133,14 @@ const DetailsPage = () => {
                                         onClick={() => setActiveImage(photo)}
                                         type='button'
                                     >
-                                        <img alt='' className='h-full w-full object-cover' src={photo} />
+                                        <Image
+                                            alt=''
+                                            className='h-full w-full object-cover'
+                                            height={200}
+                                            src={photo}
+                                            unoptimized
+                                            width={400}
+                                        />
                                     </button>
                                 ))}
                             </div>
@@ -126,9 +177,15 @@ const DetailsPage = () => {
                         <p className='mt-2 text-sm leading-5 text-[#5B685F]'>
                             Fill in your details and we will call you to confirm the booking.
                         </p>
+                        {!isPending && !session?.user && (
+                            <p className='mt-4 text-sm font-semibold text-[#0B3D2E]'>
+                                Login is required to book.{' '}
+                                <Link className='underline' href='/login'>Log in</Link>
+                            </p>
+                        )}
                     </div>
 
-                    <form onSubmit={(e) => handleBooking(e)} className='grid gap-x-4 gap-y-3 sm:grid-cols-2'>
+                    <form onSubmit={handleBooking} className='grid gap-x-4 gap-y-3 sm:grid-cols-2'>
                         <div>
                             <label className='mb-1 block text-sm font-semibold' htmlFor='booking-name'>Name</label>
                             <input
@@ -178,8 +235,8 @@ const DetailsPage = () => {
                             />
                         </div>
                         <div className='sm:col-span-2'>
-                            <button className='inline-flex min-h-11 items-center justify-center rounded-md bg-[#0B3D2E] px-8 text-sm font-bold text-white transition-colors hover:bg-[#082F23]'>
-                                Confirm Booking
+                            <button className='inline-flex min-h-11 items-center justify-center rounded-md bg-[#0B3D2E] px-8 text-sm font-bold text-white transition-colors hover:bg-[#082F23] disabled:cursor-not-allowed disabled:opacity-60' disabled={isSubmitting || isPending || !session?.user} type='submit'>
+                                {isPending ? 'Checking account...' : isSubmitting ? 'Submitting...' : 'Confirm Booking'}
                             </button>
                         </div>
                     </form>

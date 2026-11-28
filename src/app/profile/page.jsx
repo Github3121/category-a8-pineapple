@@ -2,17 +2,25 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { RiMoonFill } from 'react-icons/ri';
 import { authClient } from '@/lib/auth-client';
+import { useRouter } from 'next/navigation';
 
 const ProfilePage = () => {
+    const router = useRouter();
     const { data: session, isPending } = authClient.useSession();
     const user = session?.user;
     const [isEditing, setIsEditing] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [feedback, setFeedback] = useState('');
     const [saveError, setSaveError] = useState(false);
+
+    useEffect(() => {
+        if (!isPending && !user) {
+            router.replace('/login');
+        }
+    }, [isPending, router, user]);
 
     const handleUpdate = async (event) => {
         event.preventDefault();

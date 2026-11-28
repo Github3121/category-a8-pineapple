@@ -1,63 +1,119 @@
 'use client';
+
 import { authClient } from '@/lib/auth-client';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import React from 'react';
+import { useState } from 'react';
 
 const Navbar = () => {
     const pathname = usePathname();
     const { data: session } = authClient.useSession();
     const user = session?.user;
+    const [logoutError, setLogoutError] = useState('');
+    const initials = user?.name
+        ?.split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join('')
+        .toUpperCase();
+
+    const handleLogout = async () => {
+        setLogoutError('');
+
+        try {
+            const { error } = await authClient.signOut();
+            if (error) {
+                setLogoutError(error.message);
+            }
+        } catch (error) {
+            setLogoutError(error instanceof Error ? error.message : 'Unable to log out. Please try again.');
+        }
+    };
+
+    const navLinkClass = (href) => (
+        `border-b-2 pb-1 font-bold ${
+            pathname === href
+                ? 'border-[#C99A2E] text-[#0B3D2E]'
+                : 'border-transparent text-[#5B685F] hover:text-[#0B3D2E]'
+        }`
+    );
 
     return (
-        <div className='absolute flex justify-between items-center py-4 px-10 bg-[#ffffffb5] backdrop-blur-2xl w-full z-50'>
-            <div className='flex justify-between items-center gap-2'>
-                <Image src={'/logo.png'} width={45} height={100} alt='logo.png' />
-                <div>
-                    <h2 className='text-[24px] text-[#0b3d2e] font-bold scale-y-110'>QurbaniHat</h2>
-                    <p className='text-[calc(12*1.3333)] text-[#5B685F] font-bold'>কুরবানীরহাট</p>
-                </div>
-            </div>
-            <ul className='flex justify-between items-center gap-6 list-none text-[calc(16*1.3333)]'>
-                <li className={`font-bold ${pathname === '/' ? 'border-b-2 border-[#C99A2E] text-[#0B3D2E] shadow-2xl shadow-[#C99A2E]' : 'text-[#5B685F] border-b-2 border-transparent'}`}><Link href={'/'}>Home</Link></li>
-                <li className={`font-bold ${pathname === '/all-animals' ? 'border-b-2 border-[#C99A2E] text-[#0B3D2E]' : 'text-[#5B685F] border-b-2 border-transparent'}`}><Link href={'/all-animals'}>All Animals</Link></li>
-            </ul>
-            <div className='flex justify-between items-center gap-4'>
-                {user ?
-                    (
+        <header className='absolute top-0 z-50 w-full bg-[#ffffffb5] backdrop-blur-2xl'>
+            <div className='mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3 sm:px-8 lg:px-10'>
+                <Link aria-label='QurbaniHat home' className='flex shrink-0 items-center gap-2' href='/'>
+                    <Image alt='' height={48} src='/logo.png' width={45} />
+                    <span>
+                        <span className='block text-xl font-bold text-[#0b3d2e]'>QurbaniHat</span>
+                        <span className='block text-xs font-bold text-[#5B685F]'>কুরবানীরহাট</span>
+                    </span>
+                </Link>
+
+                <nav aria-label='Main navigation' className='order-3 w-full sm:order-none sm:w-auto'>
+                    <ul className='flex items-center justify-center gap-5 text-sm sm:gap-6 sm:text-base'>
+                        <li><Link className={navLinkClass('/')} href='/'>Home</Link></li>
+                        <li><Link className={navLinkClass('/all-animals')} href='/all-animals'>All Animals</Link></li>
+                    </ul>
+                </nav>
+
+                <div className='ml-auto flex items-center gap-2 sm:gap-4'>
+                    {user ? (
                         <>
-                            <div className="dropdown rounded-full border-2 border-transparent hover:border-[#C99A2E] hover:shadow-background hover:shadow-amber-200">
-                                <div tabIndex={0} role="button" className="btn btn-ghost btn-circle rounded-full w-10 avatar avatar-online avatar-placeholder">
-                                    <img
-                                        className='w-10 h-10 rounded-full object-cover block max-w-full '
-                                        alt="Profile Picture"
-                                        src={user.image} />
-                                </div>
-                                <div
-                                    tabIndex={-1}
-                                    className="menu menu-sm dropdown-content bg-[#ffffffb0] text-center border-2 border-white rounded-box z-1 mt-3 p-4 w-[180] shadow font-bold">
-                                    {user.name}
-                                    <li><Link className='btn' href={'/profile'}>Profile</Link></li>
-                                </div>
+                            <div className='dropdown dropdown-end'>
+                                <button
+                                    aria-label='Open profile menu'
+                                    className='btn btn-ghost btn-circle h-10 min-h-10 w-10 overflow-hidden rounded-full border-2 border-transparent p-0 hover:border-[#C99A2E]'
+                                    type='button'
+                                >
+                                    {user.image ? (
+                                        <Image
+                                            alt=''
+                                            className='h-full w-full object-cover'
+                                            height={40}
+                                            src={user.image}
+                                            unoptimized
+                                            width={40}
+                                        />
+                                    ) : (
+                                        <span aria-hidden='true' className='flex h-full w-full items-center justify-center rounded-full bg-[#BEC9AE] text-sm font-bold text-[#0B3D2E]'>
+                                            {initials || 'U'}
+                                        </span>
+                                    )}
+                                </button>
+                                <ul className='menu dropdown-content z-50 mt-3 w-48 rounded-box border border-white bg-[#ffffffed] p-3 text-center shadow-lg'>
+                                    <li className='pointer-events-none break-all px-2 py-1 text-sm'>{user.name}</li>
+                                    <li><Link href='/profile'>Profile</Link></li>
+                                </ul>
                             </div>
-                            <button onClick={() => authClient.signOut()} className='btn border-2 border-[#ffffff00] rounded-xl text-[calc(16*1.3333)] font-bold px-4 py-2 text-[#ffffff] bg-red-500 hover:bg-red-700'>
+                            <button
+                                className='rounded-md bg-red-600 px-3 py-2 text-sm font-bold text-white transition-colors hover:bg-red-700 sm:px-4'
+                                onClick={handleLogout}
+                                type='button'
+                            >
                                 Logout
                             </button>
                         </>
-                    ) :
-                    (
+                    ) : (
                         <>
-                            <Link href={'/login'} className='border-2 border-[#0B3D2E] rounded-xl text-[calc(16*1.3333)] font-bold px-4 py-2 text-[#0B3D2E]'>
+                            <Link className='rounded-md border border-[#0B3D2E] px-3 py-2 text-sm font-bold text-[#0B3D2E] sm:px-4' href='/login'>
                                 Login
                             </Link>
-                            <Link href={'/register'} className='rounded-xl bg-[#0B3D2E] text-white font-bold px-4 py-2.5 text-[calc(16*1.3333)]'>
+                            <Link className='rounded-md bg-[#0B3D2E] px-3 py-2 text-sm font-bold text-white sm:px-4' href='/register'>
                                 Register
                             </Link>
                         </>
                     )}
+                </div>
+
+                {logoutError && (
+                    <p className='order-4 w-full text-right text-xs font-medium text-red-700' role='alert'>
+                        {logoutError}
+                    </p>
+                )}
             </div>
-        </div>
+        </header>
     );
 };
 

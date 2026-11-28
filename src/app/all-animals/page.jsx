@@ -29,7 +29,7 @@ const AllAnimalsPage = () => {
                 <div className='flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:text-base'>
                     <p className='font-bold'>Showing {animalData.length} animals</p>
                     <label className='flex items-center gap-2 font-medium' htmlFor='animal-sort'>
-                        <p className='w-45 font-bold'>Sort by price:</p>
+                        <span className='font-bold'>Sort by price:</span>
                         <select id='animal-sort' value={selectedSort} onChange={(e) => setSelectedSort(e.target.value)} className='select select-sm min-h-10 appearance-none border-[#D2D9CA] bg-white sm:select-md'>
                             <option value='default'>Default</option>
                             <option value='low-to-high'>Low to High</option>
@@ -37,9 +37,13 @@ const AllAnimalsPage = () => {
                         </select>
                     </label>
                 </div>
-                <div className='grid grid-cols-1 justify-items-center gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4'>
-                    {sortedData?.map((res, index) => <AnimalCard key={index} animal={res} />)}
-                </div>
+                {sortedData.length > 0 ? (
+                    <div className='grid grid-cols-1 justify-items-center gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4'>
+                        {sortedData.map((animal) => <AnimalCard key={animal.id} animal={animal} />)}
+                    </div>
+                ) : (
+                    <p className='text-[#5B685F]'>No animals are available right now.</p>
+                )}
             </div>
         </div>
     );

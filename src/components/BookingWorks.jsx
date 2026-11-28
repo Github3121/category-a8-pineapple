@@ -1,18 +1,22 @@
-import React from 'react';
 import BookingWorksCard from './BookingWorksCard';
 
-const BookingWorks = () => {
-    const counterArray = [1, 2, 3];
-    return (
-        <div id='bookingworks' className='flex flex-col justify-between gap-y-10 bg-[#0B3D2E] p-15 border-b border-dashed border-gray-500'>
-            <div className='flex justify-between items-center'>
-                <h2 className='text-[53.332px] font-bold text-white'>How booking works</h2>
+const bookingSteps = [
+    { title: 'Choose an animal', description: 'Browse animals and compare their details.' },
+    { title: 'Send a request', description: 'Share your contact details in the booking form.' },
+    { title: 'Confirm your booking', description: 'Our team will call to confirm the next steps.' },
+];
+
+const BookingWorks = () => (
+    <section id='bookingworks' className='border-b border-dashed border-gray-500 bg-[#0B3D2E] px-4 py-12 sm:px-8 sm:py-16 lg:px-15'>
+        <div className='mx-auto flex max-w-[1440px] flex-col gap-8'>
+            <h2 className='text-3xl font-bold text-white sm:text-4xl lg:text-[53px]'>How booking works</h2>
+            <div className='grid gap-7 text-white md:grid-cols-3 md:gap-8'>
+                {bookingSteps.map((step, index) => (
+                    <BookingWorksCard key={step.title} listOfNum={index + 1} {...step} />
+                ))}
             </div>
-            <div className='flex justify-between items-center gap-40 text-white'>
-                {counterArray.map((_, index) => <BookingWorksCard key={index} listOfNum={index + 1} />)}
-            </div>
-        </div >
-    );
-};
+        </div>
+    </section>
+);
 
 export default BookingWorks;

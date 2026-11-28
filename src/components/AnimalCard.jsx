@@ -1,57 +1,52 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import React from 'react';
 
-const AnimalCard = ({animal}) => {
+const AnimalCard = ({ animal }) => {
     return (
-
-        <div className="flex h-full w-full max-w-[360px] flex-col rounded-[9px] border border-[#d2dac8] bg-white p-[9px] shadow-sm">
-
-            {/* Animal Image */}
+        <article className="flex h-full w-full max-w-[360px] flex-col rounded-[9px] border border-[#d2dac8] bg-white p-[9px] shadow-sm">
             <div className="relative">
-                <img
+                <Image
+                    alt={animal.name}
                     className="h-44 w-full rounded-[5px] object-cover sm:h-[182px]"
-                    src={animal?.image}
-                    alt="Jamunapari Goat"
+                    height={350}
+                    src={animal.image || '/blur.png'}
+                    unoptimized
+                    width={500}
                 />
 
-                {/* Category Badge */}
                 <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-[12px] font-bold text-[#0d3c2e]">
-                    {animal?.category}
+                    {animal.category}
                 </span>
 
-                {/* Price Tag */}
                 <div className="absolute -bottom-3 left-1 h-[80px] w-[145px]">
                     <Image
-                        src="/pricetag.png"
-                        fill
+                        alt=""
                         className="object-contain"
-                        alt="Price tag"
+                        fill
+                        src="/pricetag.png"
                     />
-                    <span className="absolute bottom-[17px] left-[51px] -rotate-[5deg] text-[18px] font-bold text-white">
-                        ৳{animal?.price}
+                    <span aria-hidden="true" className="absolute bottom-[16px] left-[40px] -rotate-[5deg] text-[18px] font-bold text-white">
+                        ৳{animal.price.toLocaleString('en-BD')}
                     </span>
                 </div>
             </div>
 
-            {/* Animal Information */}
             <div className="flex flex-1 flex-col px-[10px] pt-[23px] pb-[1px]">
                 <h3 className="text-[18px] font-bold leading-6 text-[#14211c] sm:text-[20px] sm:leading-[26px]">
-                    Jamunapari Goat
+                    {animal.name}
                 </h3>
 
                 <p className="mt-[2px] text-[13px] text-[#506156]">
-                    Jamunapari, Dhaka
+                    {animal.breed}, {animal.location}
                 </p>
 
-                {/* Weight & Age */}
                 <div className="mt-3 grid grid-cols-2 gap-4">
                     <div>
                         <p className="text-[11px] leading-[15px] text-[#506156]">
                             Weight
                         </p>
                         <p className="text-[14px] font-bold leading-[18px] text-[#14211c]">
-                            38 kg
+                            {animal.weight} kg
                         </p>
                     </div>
 
@@ -60,21 +55,19 @@ const AnimalCard = ({animal}) => {
                             Age
                         </p>
                         <p className="text-[14px] font-bold leading-[18px] text-[#14211c]">
-                            2 years
+                            {animal.age} {Number(animal.age) === 1 ? 'year' : 'years'}
                         </p>
                     </div>
                 </div>
 
-                {/* View Details Button */}
-                <Link
+                    <Link
                     href={`/details/${animal?.id}`}
                     className="mt-4 flex h-[40px] w-full items-center justify-center rounded-[6px] bg-[#0c3c2e] text-[14px] font-bold text-white transition-colors hover:bg-[#165440]"
                 >
                     View details
                 </Link>
             </div>
-        </div>
-
+        </article>
     );
 };
 

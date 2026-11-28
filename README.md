@@ -2,6 +2,8 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+Copy `.env.example` to `.env` and set `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and `MONGODB_URI` before starting the app. Google sign-in is enabled when both Google OAuth variables are configured. Never commit `.env`; rotate any database credentials that were previously committed to source control.
+
 First, run the development server:
 
 ```bash

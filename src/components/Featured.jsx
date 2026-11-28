@@ -1,28 +1,34 @@
-import Image from 'next/image';
 import Link from 'next/link';
-import React from 'react';
+import { animalData } from '@/lib/getData';
 import AnimalCard from './AnimalCard';
 
-const Featured = async () => {
-    const animalList = async () => {
-        const res = await fetch('https://jsonkeeper.com/b/LPX7Q').then((res) => res.json());
-        return res;
-    }
-    const animalData = await animalList();
-    return (
-        <div className='flex flex-col justify-between gap-y-10 bg-[#EEF1E8] p-15'>
-            <div className='flex justify-between items-center'>
+const featuredAnimals = [...animalData]
+    .sort((first, second) => first.price - second.price)
+    .slice(0, 4);
+
+const Featured = () => (
+    <section className='bg-[#EEF1E8] px-4 py-12 sm:px-8 sm:py-16 lg:px-15'>
+        <div className='mx-auto flex max-w-[1440px] flex-col gap-8'>
+            <div className='flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between'>
                 <div>
-                    <h2 className='text-[53.332px] font-bold'>Featured animals</h2>
-                    <p className='text-[22.6661px] text-[#5B685F]'>Four healthy picks ready to book this week.</p>
+                    <h2 className='text-3xl font-bold sm:text-4xl lg:text-[53px]'>Featured animals</h2>
+                    <p className='mt-2 text-base text-[#5B685F] sm:text-lg'>Four healthy picks ready to book this week.</p>
                 </div>
-                <Link className='text-[#0B3D2E] text-[21.3328px] underline' href={'/all-animals'}>View all animals</Link>
+                <Link className='font-semibold text-[#0B3D2E] underline' href='/all-animals'>
+                    View all animals
+                </Link>
             </div>
-            <div className='flex justify-center items-center gap-20'>
-                {animalData.toSorted((a, b) => a.price - b.price).slice(0, 4).map((res, index) => <AnimalCard animal={res} key={index} />)}
-            </div>
+            {featuredAnimals.length > 0 ? (
+                <div className='grid justify-items-center gap-5 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4'>
+                    {featuredAnimals.map((animal) => (
+                        <AnimalCard animal={animal} key={animal.id} />
+                    ))}
+                </div>
+            ) : (
+                <p className='text-[#5B685F]'>No animals are available right now.</p>
+            )}
         </div>
-    );
-};
+    </section>
+);
 
 export default Featured;
