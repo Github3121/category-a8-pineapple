@@ -17,6 +17,7 @@ const googleCredentials = process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLI
         google: {
             clientId: process.env.GOOGLE_CLIENT_ID,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+            allowDangerousEmailAccountLinking: true,
         },
     }
     : undefined;
